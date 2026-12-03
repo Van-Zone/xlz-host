@@ -101,6 +101,7 @@ namespace XlzHost
         static bool running = true;
         static Dictionary<string, object> apiDelegates = new Dictionary<string, object>();
         static IntPtr dataDirPtr;
+        static IntPtr botQQPtr;
 
         [STAThread]
         static int Main(string[] args)
@@ -119,6 +120,8 @@ namespace XlzHost
             Directory.CreateDirectory(dataDir);
             Directory.SetCurrentDirectory(dataDir);
             dataDirPtr = Marshal.StringToHGlobalAnsi(dataDir);
+            // 框架 QQ 全程不变，指针只建一次；每次返回新指针会让插件侧的字符串持续泄漏
+            botQQPtr = Marshal.StringToHGlobalAnsi(thisQQ.ToString(CultureInfo.InvariantCulture));
 
             try
             {
@@ -275,6 +278,7 @@ namespace XlzHost
                 return Zero();
             };
             DDataDir dd = delegate(string p) { return dataDirPtr; };
+            DDataDir bq = delegate(string p) { return botQQPtr; };
             DNameCache nc = delegate(string p, long q) { return Ansi(""); };
             DNameForce nf = delegate(string p, long self, string q) { return Ansi(""); };
             DGroupNick gn = delegate(string p, long self, long g, long u) { return Ansi(""); };
@@ -284,7 +288,7 @@ namespace XlzHost
             t["发送群消息"] = Keep("发送群消息", sg);
             t["发送群临时消息"] = Keep("发送群临时消息", st);
             t["取插件数据目录"] = Keep("取插件数据目录", dd);
-            t["取框架QQ"] = Keep("取框架QQ", dd);
+            t["取框架QQ"] = Keep("取框架QQ", bq);
             t["取昵称_从缓存"] = Keep("取昵称_从缓存", nc);
             t["取群名称_从缓存"] = Keep("取群名称_从缓存", nc);
             t["强制取昵称"] = Keep("强制取昵称", nf);
