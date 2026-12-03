@@ -1,24 +1,26 @@
-# VanBot.Bridge.XLZ
+# xlz-host
 
-把小栗子（xlz）C# 插件接到 [VanBot.Core](https://github.com/Van-Zone/VanBot.Core) 的宿主。
+小栗子（xlz）C# 插件的独立宿主。反射加载插件程序集、调 `apprun`、把机器人事件送进插件回调，把插件调用的 API 回吐成 JSON 行。
 
-仓库里只有桥：一个 32 位宿主程序的源码、stdio 协议客户端、单文件桥插件。小栗子的 `SDK.dll`、Unity、Newtonsoft、以及任何插件 DLL 都不在本仓库内。
+C# / .NET Framework 4 编出来的 32 位单文件程序，不依赖任何机器人框架：任何能起子进程、能读写管道的东西都能接它。
 
 ## 链路
 
 ```
-VanBot.Core 事件 ──JSON/stdio──▶ xlzHost.exe ──反射──▶ 插件 .dll
-VanBot.Core 发送 ◀──JSON/stdio── xlzHost.exe ◀── 插件 API 调用
+调用方 ──JSON/stdio──▶ xlzHost.exe ──反射──▶ 插件 .dll
+调用方 ◀──JSON/stdio── xlzHost.exe ◀── 插件 API 调用
 ```
 
 ## 目录
 
 ```
 src/XlzHost.cs       宿主主程序：反射加载程序集、调 apprun、建 API 表、事件分发
-src/xlzClient.js     宿主客户端：起进程、逐行 JSON、号码映射、消息段转换
-plugin/xlz_host.js   打包好的桥插件，放进 app/plugin/ts/
+src/xlzClient.js     宿主客户端：起进程、逐行 JSON、号码映射、消息段转换（协议以此为准）
+plugin/xlz_host.js   可选的桥插件：把它接到 VanBot.Core 用；不用 Core 直接删
 build.ps1            编译出 build/xlzHost.exe
 ```
+
+`src/xlzClient.js` 是这套 stdio 协议的参考实现。要接到别的框架上，照它的读写顺序抄一遍即可，宿主不用改。
 
 ## 插件要求
 
@@ -51,19 +53,22 @@ build.ps1            编译出 build/xlzHost.exe
 
 `XlzHost.exe.config` 要和 exe 放一起——它开着 `loadFromRemoteSources`，否则从网上下来的插件程序集加载不起来。
 
-## 装进框架
+## 接到 VanBot.Core（可选）
+
+`plugin/xlz_host.js` 是把宿主接进框架的桥，连同 `src/xlzClient.js` 一起放进去：
 
 ```
 app/bridge/xlz/xlzHost.exe      build 出来的宿主
 app/bridge/xlz/*.dll            SDK / Unity / Newtonsoft（自备）
 app/plugin/xlz/*.dll            小栗子插件（自备）
-app/plugin/ts/xlz_host.js       桥插件，同目录还需 xlz_host/xlzClient.js
+app/plugin/ts/xlz_host.js       桥插件
+app/plugin/ts/xlz_host/         xlzClient.js
 ```
 
-每个账号在自己的数据目录里跑一份宿主，插件数据与 `state.json` 互不覆盖。
+每个账号在自己的数据目录里跑一份宿主，插件数据与 `state.json` 互不覆盖。不用 VanBot.Core 的话这一节整段忽略，`plugin/` 可以删。
 
 ## 范围
 
-不含、也不会包含：小栗子 SDK 与运行库、任何插件 DLL、插件数据。这些属于第三方，各自的授权与分发条件请自行确认并遵守。仓库提供的只是让它们跑在这个框架里的适配层。
+不含、也不会包含：小栗子 SDK 与运行库、任何插件 DLL、插件数据。这些属于第三方，各自的授权与分发条件请自行确认并遵守。这里提供的只是让它们跑在框架之外的适配层。
 
 许可：[AGPL-3.0](LICENSE)。
