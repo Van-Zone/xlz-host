@@ -67,6 +67,10 @@ app/plugin/ts/xlz_host/         xlzClient.js
 
 每个账号在自己的数据目录里跑一份宿主，插件数据与 `state.json` 互不覆盖。不用 VanBot.Core 的话这一节整段忽略，`plugin/` 可以删。
 
+## 参考
+
+小栗子的 SDK 与文档不公开，没有可引用的仓库。插件接口按官方 SDK 的程序集与示例插件对齐：类实现 `IRecvicetPrivateMessage` / `IGroupMessage` 等接口，入口是 `RobotCore.AppRun.apprun`。SDK 本身不随本仓库分发。
+
 ## 范围
 
 不含、也不会包含：小栗子 SDK 与运行库、任何插件 DLL、插件数据。这些属于第三方，各自的授权与分发条件请自行确认并遵守。这里提供的只是让它们跑在框架之外的适配层。
