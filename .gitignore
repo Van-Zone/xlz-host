@@ -1,0 +1,21 @@
+# 编译产物
+build/
+*.exe
+*.pdb
+*.obj
+
+# 第三方二进制一律不入库：SDK.dll、Unity、Newtonsoft、插件与插件数据
+*.dll
+*.so
+*.dylib
+lib/*
+!lib/.gitkeep
+插件数据/
+data/
+logs/
+
+# 编辑器与系统杂项
+.vs/
+*.user
+*.bak*
+Thumbs.db
